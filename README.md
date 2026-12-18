@@ -1,10 +1,29 @@
 # RDF Scala
 
-The first build checks the dependency boundary for the portable RDF core.
-The RDF model and parsers are still planned.
+Construct immutable RDF datasets and query them on the JVM, Scala.js and
+Scala Native. [Trace a publishing dependency](docs/account.md) to see how
+two different concepts can both be called “Account”.
 
-Run `sbt ';checkDependencies;Test/compile;makePom'` to check the JVM, Scala.js
-and Scala Native projects and compile the small consumer on each target.
+| Module | Targets | Purpose |
+| --- | --- | --- |
+| `rdf-core` | JVM, JS, Native | Terms, triples, graphs, quads, datasets and the `GraphSource` read interface |
+| `rdf-query` | JVM, JS, Native | Pattern matching, single-value lookups and incoming dependency traversal |
+| `rdf-rdf4j` | JVM | Convert between portable datasets and RDF4J statements |
+
+## Build and verify
+
+From the repository root, run the following with a JDK, sbt 2, Node.js and
+a Scala Native toolchain with clang. The first run downloads dependencies.
+
+```sh
+sbt "checkDependencies;test;makePom"
+sbt laikaSite
+```
+
+Open `target/docs/site/index.html` for the Laika site. Edit Markdown under
+[docs](docs/README.md). Laika runs in the build and stays out of library dependencies.
+
+## Dependency boundary
 
 Use `kyo("kyo-data")` for `Result` and `Maybe`. Keep the effect runtime in
 optional adapters. Declare each Kyo module through the `kyo` helper so the

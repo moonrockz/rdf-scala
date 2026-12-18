@@ -38,15 +38,46 @@ lazy val dependencyChecks = Seq(
   Compile / packageBin := (Compile / packageBin).dependsOn(checkDependencies).value
 )
 
+lazy val testSettings = Seq(
+  libraryDependencies += "org.scalacheck" %% "scalacheck" % "1.20.0" % Test
+)
+
 lazy val core = crossProject(JVMPlatform, JSPlatform, NativePlatform)
   .crossType(CrossType.Pure)
   .in(file("modules/core"))
   .settings(
     name := "rdf-core",
+    testSettings,
     libraryDependencies += kyo("kyo-data"),
     dependencyChecks
   )
 
+lazy val query = crossProject(JVMPlatform, JSPlatform, NativePlatform)
+  .crossType(CrossType.Pure)
+  .in(file("modules/query"))
+  .dependsOn(core)
+  .settings(name := "rdf-query", testSettings, dependencyChecks)
+
+lazy val rdf4j = project.in(file("modules/rdf4j"))
+  .dependsOn(core.jvm)
+  .settings(
+    name := "rdf-rdf4j",
+    libraryDependencies ++= Seq(
+      "org.eclipse.rdf4j" % "rdf4j-model" % "5.2.2",
+      "org.eclipse.rdf4j" % "rdf4j-rio-turtle" % "5.2.2" % Test,
+      "org.slf4j" % "slf4j-nop" % "2.0.17" % Test
+    ),
+    testSettings,
+    dependencyChecks
+  )
+
 lazy val root = project.in(file("."))
-  .aggregate(core.jvm, core.js, core.native)
-  .settings(name := "rdf-scala", publish / skip := true)
+  .enablePlugins(LaikaPlugin)
+  .aggregate(core.jvm, core.js, core.native, query.jvm, query.js, query.native, rdf4j)
+  .settings(
+    name := "rdf-scala",
+    publish / skip := true,
+    Laika / sourceDirectories := Seq(baseDirectory.value / "docs"),
+    Laika / target := baseDirectory.value / "target" / "docs",
+    laikaExtensions ++= Seq(laika.format.Markdown.GitHubFlavor, laika.config.SyntaxHighlighting)
+  )
