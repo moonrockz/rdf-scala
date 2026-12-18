@@ -1,5 +1,7 @@
 # RDF Scala
 
+[Read the guides](https://moonrockz.github.io/rdf-scala/)
+
 Construct immutable RDF datasets and query them on the JVM, Scala.js and
 Scala Native. [Trace a publishing dependency](docs/account.md) to see how
 two different concepts can both be called “Account”.
